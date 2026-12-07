@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Comida de Bebê — Planejador de Cardápio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#FFF9F2; --surface:#FFFFFF; --surface2:#FFF1E1; --ink:#33241A; --muted:#7C6753;
+        --accent:#D9532B; --accent-dark:#B93F1D; --accent-soft:#FDEADD;
+        --green:#2E7D5B; --green-bg:#E3F1E8; --line:#F0DFCB;
+        --warn-bg:#FFF4D4; --warn-line:#E4C05C; --warn-ink:#5C4712;
+        --shadow:0 6px 24px rgba(120,66,20,.10);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#1D1712; --surface:#2A211B; --surface2:#342920; --ink:#F6EBDD; --muted:#C6AD97;
+          --accent:#F07B4F; --accent-dark:#F79B73; --accent-soft:#3D2A1E;
+          --green:#63C493; --green-bg:#21392C; --line:#473729;
+          --warn-bg:#3B3016; --warn-line:#8A6D2F; --warn-ink:#F2DFA8;
+          --shadow:0 6px 24px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+      h1,h2,h3,.display{font-family:"Baloo 2","Nunito",system-ui,sans-serif;line-height:1.15;margin:0}
+      button{font-family:inherit;cursor:pointer}
+      img{max-width:100%;display:block}
+      .wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+
+      /* ---------- Hero ---------- */
+      .hero{padding-top:20px}
+      .hero-img{border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+      .hero-img img{width:100%;height:300px;object-fit:cover;object-position:center 30%}
+      .hero h1{font-size:2rem;font-weight:800;margin:20px 0 6px}
+      .hero h1 .hl{color:var(--accent)}
+      .hero p.lead{font-size:1.06rem;color:var(--muted);margin:0 0 14px;max-width:56ch}
+      .hero-meta{display:flex;flex-wrap:wrap;gap:8px}
+      .chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.85rem;font-weight:700}
+      .chip.price{background:var(--accent-soft);border-color:transparent;color:var(--accent-dark)}
+      @media (prefers-color-scheme: dark){.chip.price{color:var(--accent)}}
+
+      /* ---------- Steps ---------- */
+      section{margin-top:40px}
+      .step-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+      .step-num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.15rem}
+      .step-head h2{font-size:1.45rem;font-weight:800}
+      .step-sub{color:var(--muted);margin:0 0 16px 50px}
+      @media (max-width:560px){.step-sub{margin-left:0}}
+
+      /* ---------- Age selector ---------- */
+      .age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      .age-btn{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:16px 10px 13px;text-align:center;color:var(--ink);min-height:56px;transition:border-color .15s,background .15s}
+      .age-btn .big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.3rem;display:block}
+      .age-btn .small{font-size:.82rem;color:var(--muted);font-weight:700;display:block;margin-top:2px}
+      .age-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+      .age-btn[aria-pressed="true"] .small{color:var(--accent-dark)}
+      @media (prefers-color-scheme: dark){.age-btn[aria-pressed="true"] .small{color:var(--accent)}}
+      @media (max-width:560px){.age-grid{grid-template-columns:1fr}.age-btn{display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px}.age-btn .small{margin-top:0}}
+      .phase-box{margin-top:14px;background:var(--green-bg);border-radius:var(--radius);padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+      .phase-box h3{grid-column:1/-1;font-size:1.02rem;color:var(--green);margin-bottom:2px}
+      .phase-box p{margin:0;font-size:.94rem}
+      .phase-box p b{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+      @media (max-width:560px){.phase-box{grid-template-columns:1fr}}
+
+      /* ---------- Disclaimer ---------- */
+      .notice{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);border-radius:var(--radius);padding:14px 16px;font-size:.93rem;display:flex;gap:12px;align-items:flex-start}
+      .notice svg{flex:0 0 auto;margin-top:2px}
+      .notice p{margin:0}
+      .notice b{font-weight:800}
+
+      /* ---------- Day pills ---------- */
+      .day-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+      .day-btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.92rem;min-height:44px}
+      .day-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+      .menu-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+      .btn{border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:.92rem;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+      .btn.primary:active{background:var(--accent-dark)}
+      .btn:active{transform:scale(.98)}
+
+      /* ---------- Meal cards ---------- */
+      .meals{display:grid;gap:12px}
+      .meal{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+      .meal-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+      .meal-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+      .meal-ico.cafe{background:#FDEBD2}.meal-ico.almoco{background:#FDEADD}
+      .meal-ico.lanche{background:var(--green-bg)}.meal-ico.jantar{background:#E4E6F7}
+      @media (prefers-color-scheme: dark){
+        .meal-ico.cafe{background:#4A3517}.meal-ico.almoco{background:#452A1B}
+        .meal-ico.jantar{background:#2C2F4A}
+      }
+      .meal-label{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+      .meal-time{margin-left:auto;font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap}
+      .meal h3{font-size:1.18rem;font-weight:700;margin:2px 0 8px}
+      .ing-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+      .ing{font-size:.8rem;font-weight:700;background:var(--surface2);border-radius:999px;padding:4px 10px}
+      .meal-btns{display:flex;gap:8px;flex-wrap:wrap}
+      .meal-btns .btn{padding:8px 14px;font-size:.88rem;min-height:44px}
+      .prep{display:none;margin-top:12px;border-top:1.5px dashed var(--line);padding-top:12px;font-size:.94rem}
+      .prep.open{display:block}
+      .prep p{margin:0 0 8px}
+      .prep .prep-title{font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+
+      /* ---------- Week overview ---------- */
+      .week-grid{display:none;gap:12px;margin-top:4px}
+      .week-grid.open{display:grid}
+      @media (min-width:700px){.week-grid.open{grid-template-columns:1fr 1fr}}
+      .week-day{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+      .week-day h3{font-size:1.05rem;margin-bottom:8px;color:var(--accent-dark)}
+      @media (prefers-color-scheme: dark){.week-day h3{color:var(--accent)}}
+      .week-day ul{list-style:none;margin:0;padding:0;font-size:.9rem}
+      .week-day li{padding:5px 0;border-bottom:1px dashed var(--line)}
+      .week-day li:last-child{border-bottom:none}
+      .week-day li b{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);display:block}
+
+      /* ---------- Shopping ---------- */
+      .shop-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .shop-count{font-weight:800;color:var(--green)}
+      .shop-groups{display:grid;gap:12px}
+      @media (min-width:700px){.shop-groups{grid-template-columns:1fr 1fr}}
+      .shop-group{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+      .shop-group h3{font-size:1rem;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+      .shop-group ul{list-style:none;margin:0;padding:0}
+      .shop-group li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+      .shop-group li:last-child{border-bottom:none}
+      .shop-badge{flex:0 0 auto;font-size:.76rem;font-weight:800;background:var(--green-bg);color:var(--green);border-radius:999px;padding:2px 9px;height:fit-content}
+      .photo-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+      .photo-strip img{border-radius:var(--radius);height:170px;width:100%;object-fit:cover}
+      @media (max-width:560px){.photo-strip img{height:140px}}
+
+      /* ---------- Checklist ---------- */
+      .check-progress{font-weight:800;color:var(--green);margin-bottom:12px}
+      .check-cols{display:grid;gap:12px}
+      @media (min-width:700px){.check-cols{grid-template-columns:1fr 1fr}}
+      .check-box{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+      .check-box h3{font-size:1.05rem;margin-bottom:6px}
+      .check-item{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:none;border:none;border-bottom:1px dashed var(--line);padding:11px 2px;color:var(--ink);font-size:.95rem;line-height:1.45;min-height:44px}
+      .check-item:last-child{border-bottom:none}
+      .box{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);margin-top:1px;display:flex;align-items:center;justify-content:center;color:#fff}
+      .check-item.done .box{background:var(--green);border-color:var(--green)}
+      .check-item.done .txt{color:var(--muted);text-decoration:line-through}
+      .box svg{opacity:0}
+      .check-item.done .box svg{opacity:1}
+
+      /* ---------- Tips ---------- */
+      .tips{display:grid;gap:10px}
+      @media (min-width:700px){.tips{grid-template-columns:1fr 1fr}}
+      .tip{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;font-size:.94rem;display:flex;gap:11px;align-items:flex-start}
+      .tip svg{flex:0 0 auto;margin-top:2px}
+      .tip p{margin:0}
+      .tip b{display:block;margin-bottom:2px}
+
+      footer{margin-top:48px;border-top:1.5px solid var(--line);padding-top:20px;color:var(--muted);font-size:.88rem}
+      footer p{margin:0 0 6px}
+
+      /* ---------- Swap sheet ---------- */
+      .backdrop{position:fixed;inset:0;background:rgba(30,18,8,.5);display:none;z-index:40}
+      .backdrop.open{display:block}
+      .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto;display:none;box-shadow:0 -8px 32px rgba(0,0,0,.25)}
+      .sheet.open{display:block}
+      @media (min-width:700px){.sheet{left:50%;right:auto;transform:translateX(-50%);width:520px;border-radius:22px;bottom:24px}}
+      .sheet h3{font-size:1.2rem;margin-bottom:2px}
+      .sheet .sheet-sub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+      .swap-list{display:grid;gap:8px}
+      .swap-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:2px solid transparent;border-radius:14px;padding:13px 14px;color:var(--ink);font-size:.97rem;font-weight:700;min-height:52px}
+      .swap-item.current{border-color:var(--accent);background:var(--accent-soft)}
+      .swap-item .tag{margin-left:auto;font-size:.74rem;font-weight:800;color:var(--accent-dark);white-space:nowrap}
+      @media (prefers-color-scheme: dark){.swap-item .tag{color:var(--accent)}}
+      .sheet-close{margin-top:14px;width:100%}
+
+      .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);font-weight:800;font-size:.92rem;padding:12px 20px;border-radius:999px;z-index:60;opacity:0;transition:all .25s;pointer-events:none;max-width:92vw;text-align:center}
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto}
+        .toast{transition:none}
+        .btn:active{transform:none}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="hero-img">
+          <img src="assets/hero.jpg" alt="Mãe oferecendo papinha de abóbora para o bebê sentado no cadeirão, sorrindo" />
+        </div>
+        <h1>Comida de Bebê: <span class="hl">planeje a semana</span> sem dor de cabeça</h1>
+        <p class="lead">Escolha a idade do seu bebê e o planejador monta o cardápio da semana por fase: café da manhã, almoço, lanche e jantar, com sugestões de refeições — incluindo as receitas do ebook, com o número de cada uma. Você pode trocar qualquer refeição, gerar a lista de compras e seguir o passo a passo de preparo e congelamento. As 24 receitas detalhadas, com ingredientes e modo de preparo, estão no ebook.</p>
+        <div class="hero-meta">
+          <span class="chip price">Ebook Comida de Bebê em Português · Hotmart · R$ 37,90</span>
+          <span class="chip">Para bebês de 6 a 24 meses</span>
+          <span class="chip">28 refeições por semana</span>
+          <span class="chip">🛡️ Garantia de 7 dias</span>
+        </div>
+      </header>
+
+      <section aria-labelledby="t-aviso">
+        <h2 id="t-aviso" class="display" style="position:absolute;left:-9999px">Aviso importante</h2>
+        <div class="notice" role="note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" fill="currentColor" opacity=".25"/><path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.15" fill="currentColor"/></svg>
+          <p><b>Aviso importante:</b> as receitas deste planejador são sugestões gerais de cardápio, para inspirar o dia a dia da família. Elas não substituem a orientação do pediatra. Em caso de alergia, reação a algum alimento ou qualquer dúvida sobre a alimentação do seu bebê, consulte o pediatra.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="t-idade">
+        <div class="step-head"><span class="step-num">1</span><h2 id="t-idade">Qual é a idade do seu bebê?</h2></div>
+        <p class="step-sub">A textura e as receitas mudam conforme a fase. Toque na idade para montar o cardápio.</p>
+        <div class="age-grid" id="ageGrid" role="group" aria-label="Escolher a idade do bebê"></div>
+        <div class="phase-box" id="phaseBox"></div>
+      </section>
+
+      <section aria-labelledby="t-cardapio">
+        <div class="step-head"><span class="step-num">2</span><h2 id="t-cardapio">Cardápio da semana</h2></div>
+        <p class="step-sub">Toque em um dia para ver as 4 refeições. Não gostou de alguma? Toque em <b>Trocar</b> e escolha outra receita da lista. Em <b>Receita</b>, você vê os ingredientes e o modo de preparo.</p>
+        <div class="day-row" id="dayRow" role="group" aria-label="Escolher o dia da semana"></div>
+        <div class="menu-actions">
+          <button class="btn primary" id="btnShuffle" type="button">Gerar outro cardápio</button>
+          <button class="btn" id="btnWeek" type="button" aria-expanded="false">Ver a semana inteira</button>
+        </div>
+        <div class="meals" id="meals"></div>
+        <div class="week-grid" id="weekGrid"></div>
+      </section>
+
+      <section aria-labelledby="t-compras">
+        <div class="step-head"><span class="step-num">3</span><h2 id="t-compras">Lista de compras da semana</h2></div>
+        <p class="step-sub">Montada automaticamente a partir do cardápio acima. Se você trocar uma refeição, a lista se atualiza sozinha. As quantidades são uma base para organizar a compra — ajuste conforme o apetite do seu bebê.</p>
+        <div class="shop-head">
+          <span class="shop-count" id="shopCount"></span>
+          <button class="btn primary" id="btnCopy" type="button">Copiar a lista</button>
+        </div>
+        <div class="shop-groups" id="shopGroups"></div>
+        <div class="photo-strip">
+          <img src="assets/papinhas.jpg" alt="Potinhos coloridos de papinhas caseiras de legumes e verduras" loading="lazy" />
+          <img src="assets/pratinho.jpg" alt="Bebê maiorzinho comendo sozinho um pratinho de arroz, feijão, brócolis e cenoura" loading="lazy" />
+        </div>
+      </section>
+
+      <section aria-labelledby="t-check">
+        <div class="step-head"><span class="step-num">4</span><h2 id="t-check">Preparo e congelamento</h2></div>
+        <p class="step-sub">Preparar um dia e congelar em porções é o que faz a semana render. Toque nos itens conforme for fazendo.</p>
+        <p class="check-progress" id="checkProgress" aria-live="polite"></p>
+        <div class="check-cols" id="checkCols"></div>
+      </section>
+
+      <section aria-labelledby="t-dicas">
+        <div class="step-head"><span class="step-num">5</span><h2 id="t-dicas">Cuidados rápidos em toda refeição</h2></div>
+        <p class="step-sub">Regras simples que valem para todas as fases.</p>
+        <div class="tips">
+          <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#2E7D5B" stroke-width="2"/><path d="M8.5 12.5 11 15l4.5-6" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Sem sal até 1 ano</b>Antes dos 12 meses, nada de sal nas receitas. Depois, só um pouquinho, e nada de temperos prontos.</p></div>
+          <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#2E7D5B" stroke-width="2"/><path d="M8.5 12.5 11 15l4.5-6" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Nada de mel antes de 1 ano</b>Mel só depois dos 12 meses. Açúcar adicionado também fica de fora das receitas dos pequenos.</p></div>
+          <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#2E7D5B" stroke-width="2"/><path d="M8.5 12.5 11 15l4.5-6" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Corte que evita engasgo</b>Uvas, tomatinhos e alimentos redondos vão sempre cortados no comprimento, em 4 partes. Nada de pedaços redondos inteiros.</p></div>
+          <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#2E7D5B" stroke-width="2"/><path d="M8.5 12.5 11 15l4.5-6" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Sempre sentado e acompanhado</b>O bebê come sentado, no cadeirão ou no colo, com um adulto por perto o tempo todo.</p></div>
+          <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#2E7D5B" stroke-width="2"/><path d="M8.5 12.5 11 15l4.5-6" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Um alimento novo por vez</b>Apresente novidades uma de cada vez e observe a aceitação por 2 ou 3 dias antes da próxima.</p></div>
+          <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#2E7D5B" stroke-width="2"/><path d="M8.5 12.5 11 15l4.5-6" stroke="#2E7D5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Respeite os sinais do bebê</b>Virou o rosto, fechou a boca ou empurrou a colher? É sinal de que já deu por aquela refeição. Sem forçar.</p></div>
+        </div>
+      </section>
+
+      <footer>
+        <p><b>Comida de Bebê em Português</b> — planejador de cardápio do ebook, para bebês de 6 a 24 meses. Produto vendido na Hotmart por R$ 37,90.</p>
+        <p>As receitas são sugestões gerais de cardápio. Em caso de alergia ou dúvida sobre a alimentação do seu bebê, consulte o pediatra.</p>
+        <p>Compra com garantia de 7 dias pela Hotmart: você tem 7 dias para pedir seu dinheiro de volta, sem perguntas, reembolso integral.</p>
+      </footer>
+    </div>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <h3 id="sheetTitle">Trocar refeição</h3>
+      <p class="sheet-sub" id="sheetSub"></p>
+      <div class="swap-list" id="swapList"></div>
+      <button class="btn sheet-close" id="sheetClose" type="button">Fechar</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    /* Categorias da lista de compras: f=Frutas, v=Verduras e legumes, p=Proteínas, l=Laticínios e ovos, m=Mercearia */
+    var CATS = { f:"Frutas", v:"Verduras e legumes", p:"Proteínas", l:"Laticínios e ovos", m:"Mercearia" };
+    function R(nome, tempo, ings){ return { nome:nome, tempo:tempo, ing:ings.split(",").map(function(s){ var p=s.split("|"); return { n:p[0], c:p[1] }; }) }; }
+
+    var DB = {
+      "68": {
+        rotulo:"6 a 8 meses", fase:"Começo da introdução alimentar",
+        textura:"Papinhas bem amassadas com o garfo, sem pedaços. Nada de liquidificar tudo: a textura amassada ajuda o bebê a aprender a mastigar.",
+        porcao:"Comece com 2 a 3 colheres de sopa por refeição e aumente aos poucos, respeitando a fome do bebê. O leite materno ou a fórmula continua sendo a base da alimentação.",
+        pools:{
+          cafe:[
+            R("Papinha de banana com aveia",10,"Banana|f,Aveia em flocos|m"),
+            R("Papinha de mamão papaia",5,"Mamão papaia|f"),
+            R("Mingau de aveia com maçã",15,"Aveia em flocos|m,Maçã|f"),
+            R("Papinha de pera cozida",15,"Pera|f"),
+            R("Papinha de abacate com banana",5,"Abacate|f,Banana|f"),
+            R("Mingau de fubá com banana",15,"Fubá|m,Banana|f"),
+            R("Papinha de manga com aveia",10,"Manga|f,Aveia em flocos|m"),
+            R("Papinha de maçã com pera",15,"Maçã|f,Pera|f")
+          ],
+          almoco:[
+            R("Papinha de frango, batata e cenoura",30,"Frango (peito)|p,Batata|v,Cenoura|v"),
+            R("Papinha de carne, abóbora e couve",30,"Carne moída|p,Abóbora|v,Couve|v"),
+            R("Papinha de frango, mandioquinha e chuchu",30,"Frango (peito)|p,Mandioquinha|v,Chuchu|v"),
+            R("Papinha de peixe, batata-doce e abobrinha",25,"Peixe branco (filé)|p,Batata-doce|v,Abobrinha|v"),
+            R("Papinha de lentilha, cenoura e batata",30,"Lentilha|m,Cenoura|v,Batata|v"),
+            R("Papinha de frango, inhame e espinafre",30,"Frango (peito)|p,Inhame|v,Espinafre|v"),
+            R("Papinha de carne, beterraba e arroz",30,"Carne moída|p,Beterraba|v,Arroz|m"),
+            R("Papinha de ovo, batata e cenoura",25,"Ovo|l,Batata|v,Cenoura|v")
+          ],
+          lanche:[
+            R("Maçã cozida amassada",15,"Maçã|f"),
+            R("Banana amassada com aveia",5,"Banana|f,Aveia em flocos|m"),
+            R("Mamão papaia amassado",5,"Mamão papaia|f"),
+            R("Pera raspadinha",5,"Pera|f"),
+            R("Abacate amassado",5,"Abacate|f"),
+            R("Melancia raspadinha (sem sementes)",5,"Melancia|f"),
+            R("Papinha de ameixa cozida",15,"Ameixa fresca|f"),
+            R("Manga amassada",5,"Manga|f")
+          ],
+          jantar:[
+            R("Papinha de abóbora com frango",30,"Abóbora|v,Frango (peito)|p"),
+            R("Sopinha de legumes com macarrão",25,"Batata|v,Cenoura|v,Abobrinha|v,Macarrão cabelo de anjo|m"),
+            R("Papinha de batata-doce com carne",30,"Batata-doce|v,Carne moída|p"),
+            R("Creme de mandioquinha com couve",25,"Mandioquinha|v,Couve|v"),
+            R("Papinha de chuchu, cenoura e frango",30,"Chuchu|v,Cenoura|v,Frango (peito)|p"),
+            R("Sopinha de lentilha com abobrinha",30,"Lentilha|m,Abobrinha|v"),
+            R("Papinha de inhame com peixe",25,"Inhame|v,Peixe branco (filé)|p"),
+            R("Creme de abóbora com aveia",20,"Abóbora|v,Aveia em flocos|m")
+          ]
+        }
+      },
+      "911": {
+        rotulo:"9 a 12 meses", fase:"Pedacinhos macios e mais variedade",
+        textura:"Comida amassada com pedacinhos bem macios, que desmancham na boca. Já dá para oferecer tiras e pedaços que o bebê segura com a mão.",
+        porcao:"Em geral, de 3/4 a 1 xícara por refeição principal, conforme o apetite. Continue oferecendo o leite materno ou a fórmula nos outros horários.",
+        pools:{
+          cafe:[
+            R("Panquequinha de banana e aveia",15,"Banana|f,Aveia em flocos|m,Ovo|l"),
+            R("Mingau de aveia com morango",15,"Aveia em flocos|m,Morango|f"),
+            R("Ovo mexido macio com tomate",10,"Ovo|l,Tomate|v"),
+            R("Bolinho de maçã e aveia (sem açúcar)",25,"Maçã|f,Aveia em flocos|m,Ovo|l"),
+            R("Iogurte natural com mamão picado",5,"Iogurte natural|l,Mamão papaia|f"),
+            R("Pão macio com pasta de abacate",5,"Pão de forma macio|m,Abacate|f"),
+            R("Mingau de fubá com banana",15,"Fubá|m,Banana|f"),
+            R("Tapioca com queijo minas",10,"Goma de tapioca|m,Queijo minas|l")
+          ],
+          almoco:[
+            R("Arroz macio, feijão, frango desfiado e cenoura",35,"Arroz|m,Feijão carioca|m,Frango (peito)|p,Cenoura|v"),
+            R("Macarrão com carne moída e abobrinha",25,"Macarrão parafuso|m,Carne moída|p,Abobrinha|v,Tomate|v"),
+            R("Escondidinho de mandioquinha com frango",35,"Mandioquinha|v,Frango (peito)|p"),
+            R("Arroz, lentilha, carne macia e brócolis",35,"Arroz|m,Lentilha|m,Carne em cubos|p,Brócolis|v"),
+            R("Peixe desfiado, purê de batata-doce e vagem",30,"Peixe branco (filé)|p,Batata-doce|v,Vagem|v"),
+            R("Risotinho de frango com abóbora",30,"Arroz|m,Frango (peito)|p,Abóbora|v"),
+            R("Polenta mole com carne moída e couve",30,"Fubá|m,Carne moída|p,Couve|v"),
+            R("Arroz, feijão preto, ovo cozido e beterraba",30,"Arroz|m,Feijão preto|m,Ovo|l,Beterraba|v")
+          ],
+          lanche:[
+            R("Bolinho de banana e aveia",25,"Banana|f,Aveia em flocos|m,Ovo|l"),
+            R("Manga e melão picadinhos",5,"Manga|f,Melão|f"),
+            R("Iogurte natural com aveia e pera",5,"Iogurte natural|l,Aveia em flocos|m,Pera|f"),
+            R("Panquequinha de maçã",15,"Maçã|f,Aveia em flocos|m,Ovo|l"),
+            R("Biscoito de polvilho caseiro com mamão",30,"Polvilho doce|m,Mamão papaia|f"),
+            R("Vitamina de banana com aveia",5,"Banana|f,Aveia em flocos|m,Leite integral|l"),
+            R("Queijo minas em cubinhos com uva cortada",5,"Queijo minas|l,Uva (cortada no comprimento)|f"),
+            R("Mingau de aveia com pera",15,"Aveia em flocos|m,Pera|f")
+          ],
+          jantar:[
+            R("Sopa de frango com legumes e macarrão",30,"Frango (peito)|p,Batata|v,Cenoura|v,Macarrão parafuso|m"),
+            R("Creme de abóbora com frango desfiado",30,"Abóbora|v,Frango (peito)|p"),
+            R("Arroz macio com lentilha e cenoura",30,"Arroz|m,Lentilha|m,Cenoura|v"),
+            R("Purê de inhame com peixe e espinafre",30,"Inhame|v,Peixe branco (filé)|p,Espinafre|v"),
+            R("Sopa de mandioquinha com carne",30,"Mandioquinha|v,Carne em cubos|p"),
+            R("Macarrão com tomate caseiro e frango",25,"Macarrão parafuso|m,Tomate|v,Frango (peito)|p"),
+            R("Canja de galinha com arroz e cenoura",35,"Frango (peito)|p,Arroz|m,Cenoura|v"),
+            R("Polenta mole com carne e abobrinha",30,"Fubá|m,Carne moída|p,Abobrinha|v")
+          ]
+        }
+      },
+      "1224": {
+        rotulo:"12 a 24 meses", fase:"Comida da família, adaptada",
+        textura:"A comida da família, com pouco sal e cortada em pedaços seguros: tiras e cubos que a criança pega com a mão ou com a colher. Uvas e tomatinhos sempre cortados no comprimento.",
+        porcao:"Em geral, 1 xícara por refeição principal, conforme o apetite. A criança já pode tomar leite integral e comer junto com a família, no mesmo horário.",
+        pools:{
+          cafe:[
+            R("Panqueca de banana com aveia",15,"Banana|f,Aveia em flocos|m,Ovo|l"),
+            R("Ovo mexido com tomate e torrada",10,"Ovo|l,Tomate|v,Pão de forma macio|m"),
+            R("Iogurte natural com morango e aveia",5,"Iogurte natural|l,Morango|f,Aveia em flocos|m"),
+            R("Pão com queijo minas e mamão",5,"Pão de forma macio|m,Queijo minas|l,Mamão papaia|f"),
+            R("Mingau de aveia com maçã e canela",15,"Aveia em flocos|m,Maçã|f"),
+            R("Tapioca com ovo mexido",10,"Goma de tapioca|m,Ovo|l"),
+            R("Bolinho de cenoura caseiro",35,"Cenoura|v,Farinha de trigo|m,Ovo|l"),
+            R("Vitamina de banana com aveia e pão macio",10,"Banana|f,Aveia em flocos|m,Leite integral|l,Pão de forma macio|m")
+          ],
+          almoco:[
+            R("Arroz, feijão, frango em tiras, brócolis e cenoura",35,"Arroz|m,Feijão carioca|m,Frango (peito)|p,Brócolis|v,Cenoura|v"),
+            R("Macarrão à bolonhesa com legumes",30,"Macarrão parafuso|m,Carne moída|p,Tomate|v,Cenoura|v"),
+            R("Arroz, feijão preto, carne de panela e abóbora",40,"Arroz|m,Feijão preto|m,Carne em cubos|p,Abóbora|v"),
+            R("Peixe grelhado, arroz, purê de mandioquinha e vagem",30,"Peixe branco (filé)|p,Arroz|m,Mandioquinha|v,Vagem|v"),
+            R("Escondidinho de carne com batata",40,"Batata|v,Carne moída|p,Queijo minas|l"),
+            R("Frango ensopado, polenta, couve e arroz",40,"Frango (coxa e sobrecoxa)|p,Fubá|m,Couve|v,Arroz|m"),
+            R("Omelete de forno com legumes, arroz e feijão",30,"Ovo|l,Abobrinha|v,Tomate|v,Arroz|m,Feijão carioca|m"),
+            R("Risotinho de frango com cenoura e ervilha",35,"Arroz|m,Frango (peito)|p,Cenoura|v,Ervilha|v"),
+            R("Macarrãozinho com frango e legumes (Receita 21)",25,"Macarrão pequeno|m,Frango (peito)|p,Cenoura|v,Abobrinha|v"),
+            R("Omelete de forno com abobrinha e cenoura (Receita 22)",30,"Ovo|l,Abobrinha|v,Cenoura|v,Queijo minas|l"),
+            R("Arroz com lentilha e carne moída (Receita 23)",35,"Arroz|m,Lentilha|m,Carne moída|p,Cenoura|v"),
+            R("Bolinho de batata com frango assado (Receita 24)",30,"Batata|v,Frango (peito)|p,Ovo|l,Aveia em flocos|m")
+          ],
+          lanche:[
+            R("Bolinho de banana e aveia com leite",25,"Banana|f,Aveia em flocos|m,Ovo|l,Leite integral|l"),
+            R("Sanduichinho de queijo com tomate",5,"Pão de forma macio|m,Queijo minas|l,Tomate|v"),
+            R("Frutas picadas com iogurte natural",5,"Banana|f,Manga|f,Iogurte natural|l"),
+            R("Panquequinha de maçã com canela",15,"Maçã|f,Aveia em flocos|m,Ovo|l"),
+            R("Bolo de cenoura caseiro (pedaço pequeno)",35,"Cenoura|v,Farinha de trigo|m,Ovo|l"),
+            R("Tapioca com queijo e suco de laranja",10,"Goma de tapioca|m,Queijo minas|l,Laranja|f"),
+            R("Milho cozido debulhado com queijo em cubos",20,"Milho verde|v,Queijo minas|l"),
+            R("Vitamina de manga com iogurte",5,"Manga|f,Iogurte natural|l"),
+            R("Panquequinha de banana (Receita 14)",15,"Banana|f,Ovo|l,Aveia em flocos|m"),
+            R("Bolinho de arroz com cenoura (Receita 18)",30,"Arroz|m,Cenoura|v,Ovo|l")
+          ],
+          jantar:[
+            R("Sopa de legumes com frango e macarrão",35,"Frango (peito)|p,Batata|v,Cenoura|v,Macarrão parafuso|m"),
+            R("Macarrão com frango desfiado e brócolis",25,"Macarrão parafuso|m,Frango (peito)|p,Brócolis|v"),
+            R("Arroz, lentilha, ovo cozido e tomate picado",30,"Arroz|m,Lentilha|m,Ovo|l,Tomate|v"),
+            R("Canja de galinha completa",40,"Frango (peito)|p,Arroz|m,Batata|v,Cenoura|v"),
+            R("Purê de batata com carne moída e cenoura",30,"Batata|v,Carne moída|p,Cenoura|v"),
+            R("Sopa de mandioquinha com carne e couve",35,"Mandioquinha|v,Carne em cubos|p,Couve|v"),
+            R("Omelete com queijo e espinafre e arroz",20,"Ovo|l,Queijo minas|l,Espinafre|v,Arroz|m"),
+            R("Polenta mole à bolonhesa",35,"Fubá|m,Carne moída|p,Tomate|v")
+          ]
+        }
+      }
+    };
+
+    var PREP = {
+      "68":{
+        cafe:"Amasse a fruta com o garfo até virar uma papinha grossa. Se usar aveia ou fubá, cozinhe com água até engrossar, deixe amornar e misture com a fruta amassada. Sirva na hora.",
+        almoco:"Cozinhe tudo no vapor ou em pouca água até ficar bem macio. Amasse com o garfo, desfie bem o frango, a carne ou o peixe e confira se não ficou nenhum pedaço duro ou espinha. Um fio de azeite no final está liberado.",
+        lanche:"Fruta madura, bem lavada, amassada ou raspada com a colher. Se for cozinhar (maçã, pera, ameixa), cozinhe em pouca água até amaciar e amasse. Sirva em temperatura ambiente ou morninha.",
+        jantar:"Cozinhe os ingredientes até ficarem bem macios e amasse com o garfo, deixando a papinha ou a sopinha mais ralinha para a noite. Desfie bem a proteína e sirva morno."
+      },
+      "911":{
+        cafe:"Prepare conforme a receita, deixando tudo bem macio: panquequinhas e bolinhos em fogo baixo, mingau cozido até engrossar. Corte em tiras ou pedaços que o bebê consiga segurar.",
+        almoco:"Cozinhe o arroz, o feijão ou a massa até ficarem bem macios. A proteína vai desfiada ou em tirinhas macias, e os legumes em cubinhos que desmancham apertando com os dedos. Monte o pratinho com um pouquinho de cada item.",
+        lanche:"Frutas bem lavadas, picadas em pedaços seguros (uva sempre cortada no comprimento, em 4). Bolinhos e panquequinhas podem ser feitos no fim de semana e guardados na geladeira por até 2 dias.",
+        jantar:"Sopas e cremes com os ingredientes bem cozidos e em pedacinhos macios. Desfie a proteína, deixe amornar bem e sirva com o bebê sentado e acompanhado."
+      },
+      "1224":{
+        cafe:"É a refeição da família em versão pequena: prepare normalmente, com pouco ou nenhum açúcar, e corte pães, panquecas e bolinhos em tiras ou cubos fáceis de pegar.",
+        almoco:"A mesma comida da família, com pouco sal e sem temperos prontos. Proteína em tiras ou desfiada, legumes macios e o pratinho montado com um pouco de cada grupo: arroz ou massa, feijão ou outra proteína, e legumes.",
+        lanche:"Combine uma fruta com algo que sustente: iogurte, queijo, tapioca, bolinho caseiro ou vitamina. Corte tudo em pedaços seguros e ofereça com a criança sentada.",
+        jantar:"Pode repetir a base do almoço ou ir de sopa, canja ou massa com proteína desfiada. Deixe a comida em temperatura morna e os pedaços em tamanho seguro para a criança comer sozinha, com supervisão."
+      }
+    };
+
+    var MEALS = [
+      { key:"cafe",   rotulo:"Café da manhã", cor:"#E8912D", svg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#E8912D"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19" stroke="#E8912D" stroke-width="2" stroke-linecap="round"/></svg>' },
+      { key:"almoco", rotulo:"Almoço", cor:"#D9532B", svg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0Z" fill="#D9532B"/><path d="M8 7.5c0-1.5 1.5-1.5 1.5-3M13 7.5c0-1.5 1.5-1.5 1.5-3" stroke="#D9532B" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+      { key:"lanche", rotulo:"Lanche da tarde", cor:"#2E7D5B", svg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7.5c1-2.3 3-3.5 5-3.5.2 2.2-1 4.3-3 5" stroke="#2E7D5B" stroke-width="1.8" stroke-linecap="round"/><path d="M12 8c-4-1.8-8 .8-8 5.2C4 17.5 7.4 21 12 21s8-3.5 8-7.8C20 8.8 16 6.2 12 8Z" fill="#2E7D5B"/></svg>' },
+      { key:"jantar", rotulo:"Jantar", cor:"#5B62B8", svg:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="#5B62B8"/></svg>' }
+    ];
+    var DIAS = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+
+    var CHECKS = [
+      { titulo:"Preparo da semana", itens:[
+        "Lavar bem frutas, legumes e verduras antes de preparar",
+        "Cozinhar no vapor ou com pouca água, para aproveitar melhor os alimentos",
+        "Preparar as receitas salgadas em quantidade e guardar porções na geladeira para até 2 dias",
+        "Desfiar bem frango, carne e peixe, conferindo espinhas e pedaços duros",
+        "Provar a temperatura da comida antes de oferecer ao bebê",
+        "Apresentar um alimento novo por vez e observar a aceitação"
+      ]},
+      { titulo:"Congelamento sem erro", itens:[
+        "Esperar a comida esfriar antes de levar ao freezer",
+        "Congelar em potinhos pequenos ou forminhas de gelo, em porções individuais",
+        "Etiquetar cada potinho com o nome da receita e a data",
+        "Usar as papinhas congeladas em até 30 dias",
+        "Descongelar na geladeira ou em banho-maria — nunca recongelar o que já descongelou",
+        "Depois de descongelada, consumir em até 24 horas"
+      ]}
+    ];
+
+    var state = { idade:"68", dia:0, menu:[], checks:{} };
+    var swapCtx = null;
+
+    function $(id){ return document.getElementById(id); }
+    function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+    function montarCardapio(embaralhar){
+      var pools = DB[state.idade].pools;
+      state.menu = DIAS.map(function(_, d){
+        var dia = {};
+        MEALS.forEach(function(m, mi){
+          var pool = pools[m.key];
+          var idx = embaralhar ? Math.floor(Math.random()*pool.length) : (d + mi) % pool.length;
+          dia[m.key] = pool[idx];
+        });
+        return dia;
+      });
+    }
+
+    function renderIdades(){
+      $("ageGrid").innerHTML = Object.keys(DB).map(function(k){
+        var a = DB[k];
+        return '<button type="button" class="age-btn" data-idade="'+k+'" aria-pressed="'+(k===state.idade)+'">'
+          + '<span class="big">'+a.rotulo+'</span><span class="small">'+a.fase+'</span></button>';
+      }).join("");
+      var a = DB[state.idade];
+      $("phaseBox").innerHTML = "<h3>A fase agora: "+esc(a.rotulo)+"</h3>"
+        + "<p><b>Textura</b>"+esc(a.textura)+"</p>"
+        + "<p><b>Quanto oferecer</b>"+esc(a.porcao)+"</p>";
+      Array.prototype.forEach.call(document.querySelectorAll(".age-btn"), function(b){
+        b.addEventListener("click", function(){
+          if (state.idade === b.getAttribute("data-idade")) return;
+          state.idade = b.getAttribute("data-idade");
+          montarCardapio(false); renderTudo();
+          mostrarToast("Cardápio montado para "+DB[state.idade].rotulo);
+        });
+      });
+    }
+
+    function renderDias(){
+      $("dayRow").innerHTML = DIAS.map(function(d, i){
+        return '<button type="button" class="day-btn" data-dia="'+i+'" aria-pressed="'+(i===state.dia)+'">'+d+'</button>';
+      }).join("");
+      Array.prototype.forEach.call(document.querySelectorAll(".day-btn"), function(b){
+        b.addEventListener("click", function(){
+          state.dia = parseInt(b.getAttribute("data-dia"), 10);
+          renderDias(); renderRefeicoes(); renderSemana();
+        });
+      });
+    }
+
+    function renderRefeicoes(){
+      var dia = state.menu[state.dia];
+      $("meals").innerHTML = MEALS.map(function(m){
+        var r = dia[m.key];
+        var ings = r.ing.map(function(i){ return '<span class="ing">'+esc(i.n)+'</span>'; }).join("");
+        return '<article class="meal">'
+          + '<div class="meal-top"><span class="meal-ico '+m.key+'">'+m.svg+'</span>'
+          + '<span class="meal-label">'+m.rotulo+'</span>'
+          + '<span class="meal-time">'+r.tempo+' min</span></div>'
+          + '<h3>'+esc(r.nome)+'</h3>'
+          + '<div class="ing-row">'+ings+'</div>'
+          + '<div class="meal-btns">'
+          + '<button type="button" class="btn" data-receita="'+m.key+'" aria-expanded="false">Receita</button>'
+          + '<button type="button" class="btn" data-trocar="'+m.key+'">Trocar refeição</button>'
+          + '</div>'
+          + '<div class="prep" id="prep-'+m.key+'"><p class="prep-title">Como preparar</p><p>'+esc(PREP[state.idade][m.key])+'</p>'
+          + '<p><b>Ingredientes:</b> '+r.ing.map(function(i){ return esc(i.n); }).join(", ")+'.</p></div>'
+          + '</article>';
+      }).join("");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-receita]"), function(b){
+        b.addEventListener("click", function(){
+          var box = $("prep-"+b.getAttribute("data-receita"));
+          var aberto = box.classList.toggle("open");
+          b.setAttribute("aria-expanded", aberto ? "true" : "false");
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-trocar]"), function(b){
+        b.addEventListener("click", function(){ abrirTroca(b.getAttribute("data-trocar")); });
+      });
+    }
+
+    function renderSemana(){
+      $("weekGrid").innerHTML = DIAS.map(function(d, i){
+        var dia = state.menu[i];
+        var itens = MEALS.map(function(m){
+          return "<li><b>"+m.rotulo+"</b>"+esc(dia[m.key].nome)+(i===state.dia ? "" : "")+"</li>";
+        }).join("");
+        return '<div class="week-day"><h3>'+d+(i===state.dia ? " · hoje no planejador" : "")+'</h3><ul>'+itens+'</ul></div>';
+      }).join("");
+    }
+
+    function renderCompras(){
+      var contagem = {};
+      state.menu.forEach(function(dia){
+        MEALS.forEach(function(m){
+          dia[m.key].ing.forEach(function(i){
+            if (!contagem[i.n]) contagem[i.n] = { n:i.n, c:i.c, q:0 };
+            contagem[i.n].q++;
+          });
+        });
+      });
+      var grupos = {};
+      Object.keys(contagem).forEach(function(k){
+        var it = contagem[k];
+        if (!grupos[it.c]) grupos[it.c] = [];
+        grupos[it.c].push(it);
+      });
+      var total = Object.keys(contagem).length;
+      $("shopCount").textContent = total+" itens diferentes na semana";
+      $("shopGroups").innerHTML = ["f","v","p","l","m"].filter(function(c){ return grupos[c]; }).map(function(c){
+        var itens = grupos[c].sort(function(a,b){ return b.q - a.q || a.n.localeCompare(b.n, "pt-BR"); });
+        return '<div class="shop-group"><h3>'+CATS[c]+'</h3><ul>'
+          + itens.map(function(it){ return "<li><span>"+esc(it.n)+'</span><span class="shop-badge">em '+it.q+(it.q>1?" receitas":" receita")+"</span></li>"; }).join("")
+          + "</ul></div>";
+      }).join("");
+      state.listaTexto = "LISTA DE COMPRAS — COMIDA DE BEBÊ ("+DB[state.idade].rotulo+")\n"
+        + ["f","v","p","l","m"].filter(function(c){ return grupos[c]; }).map(function(c){
+            return "\n"+CATS[c].toUpperCase()+"\n" + grupos[c].sort(function(a,b){ return a.n.localeCompare(b.n,"pt-BR"); }).map(function(it){ return "• "+it.n+" (em "+it.q+" receitas)"; }).join("\n");
+          }).join("\n");
+    }
+
+    function renderChecks(){
+      var total = 0, feitos = 0;
+      $("checkCols").innerHTML = CHECKS.map(function(grupo, gi){
+        var itens = grupo.itens.map(function(txt, ii){
+          var id = gi+"-"+ii; total++;
+          var done = !!state.checks[id]; if (done) feitos++;
+          return '<button type="button" class="check-item'+(done?" done":"")+'" data-check="'+id+'" aria-pressed="'+done+'">'
+            + '<span class="box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5 10 18 19.5 6.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+            + '<span class="txt">'+esc(txt)+'</span></button>';
+        }).join("");
+        return '<div class="check-box"><h3>'+esc(grupo.titulo)+'</h3>'+itens+'</div>';
+      }).join("");
+      $("checkProgress").textContent = feitos===0 ? "Nenhum item marcado ainda — toque para marcar conforme for fazendo." : feitos+" de "+total+" itens feitos. Bom trabalho!";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-check]"), function(b){
+        b.addEventListener("click", function(){
+          var id = b.getAttribute("data-check");
+          state.checks[id] = !state.checks[id];
+          renderChecks();
+        });
+      });
+    }
+
+    function abrirTroca(mealKey){
+      swapCtx = mealKey;
+      var m = MEALS.filter(function(x){ return x.key===mealKey; })[0];
+      var atual = state.menu[state.dia][mealKey];
+      var pool = DB[state.idade].pools[mealKey];
+      $("sheetTitle").textContent = "Trocar: "+m.rotulo+" de "+DIAS[state.dia].toLowerCase()+"-feira".replace("sábado-feira","sábado").replace("domingo-feira","domingo");
+      $("sheetSub").textContent = "Sugestões de refeições para "+DB[state.idade].rotulo+" (inclui as receitas do ebook). Toque em uma para trocar.";
+      $("swapList").innerHTML = pool.map(function(r, i){
+        var isAtual = r.nome === atual.nome;
+        return '<button type="button" class="swap-item'+(isAtual?" current":"")+'" data-swap="'+i+'">'
+          + '<span>'+esc(r.nome)+'</span>'+(isAtual?'<span class="tag">no cardápio</span>':'<span class="tag">'+r.tempo+' min</span>')+'</button>';
+      }).join("");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-swap]"), function(b){
+        b.addEventListener("click", function(){
+          var r = pool[parseInt(b.getAttribute("data-swap"), 10)];
+          state.menu[state.dia][mealKey] = r;
+          fecharTroca(); renderRefeicoes(); renderSemana(); renderCompras();
+          mostrarToast("Trocado para: "+r.nome);
+        });
+      });
+      $("backdrop").classList.add("open");
+      $("sheet").classList.add("open");
+    }
+    function fecharTroca(){
+      $("backdrop").classList.remove("open");
+      $("sheet").classList.remove("open");
+      swapCtx = null;
+    }
+
+    var toastTimer = null;
+    function mostrarToast(msg){
+      var t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+    }
+
+    function renderTudo(){
+      renderIdades(); renderDias(); renderRefeicoes(); renderSemana(); renderCompras(); renderChecks();
+    }
+
+    $("btnShuffle").addEventListener("click", function(){
+      montarCardapio(true); renderRefeicoes(); renderSemana(); renderCompras();
+      mostrarToast("Novo cardápio gerado para a semana");
+    });
+    $("btnWeek").addEventListener("click", function(){
+      var g = $("weekGrid");
+      var aberto = g.classList.toggle("open");
+      this.setAttribute("aria-expanded", aberto ? "true" : "false");
+      this.textContent = aberto ? "Esconder a semana inteira" : "Ver a semana inteira";
+    });
+    $("btnCopy").addEventListener("click", function(){
+      function ok(){ mostrarToast("Lista de compras copiada!"); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = state.listaTexto; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); ok(); } catch(e){ mostrarToast("Não foi possível copiar. Tire um print da lista."); }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.listaTexto).then(ok, fallback);
+      } else { fallback(); }
+    });
+    $("backdrop").addEventListener("click", fecharTroca);
+    $("sheetClose").addEventListener("click", fecharTroca);
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape") fecharTroca(); });
+
+    montarCardapio(false);
+    renderTudo();
+    </script>
+  </body>
+</html>
