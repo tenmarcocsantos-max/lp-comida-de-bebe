@@ -450,7 +450,7 @@
           <p class="sub">24 receitas práticas e seguras para cada fase do seu bebê, com <strong>cardápio semanal pronto</strong> e <strong>lista de compras</strong>. E <strong>sem o medo de engasgo a cada colherada</strong>: você aprende o corte e a textura seguros de cada idade, passo a passo. Você só abre, escolhe e faz. Sem complicação.</p>
           <!-- ============ VSL LONGA (10 min 48 s) — vídeo real, hospedado junto com a LP ============ -->
           <section class="vsl-slot" id="vsl" data-vsl="publicada">
-            <div class="vsl-frame"><video controls preload="metadata" poster="assets/thumb-vsl-comida.png" src="assets/comida-de-bebe-vsl-longa.mp4" playsinline></video></div>
+            <div class="vsl-frame"><video controls autoplay muted preload="auto" poster="assets/thumb-vsl-comida.png" src="assets/comida-de-bebe-vsl-longa.mp4" playsinline></video></div>
             <p class="vsl-note">Assista: a apresentadora mostra o ebook por dentro, os cardápios por fase e a oferta — com legenda.</p>
           </section>
           <ul class="hero-points">
@@ -1153,5 +1153,21 @@
         })();
       })();
     </script>
-  </body>
+  
+<script>
+(function(){
+  var v = document.querySelector('video');
+  if(!v) return;
+  v.muted = true;
+  var p = v.play(); if(p && p.catch) p.catch(function(){});
+  var b = document.createElement('button');
+  b.textContent = '\uD83D\uDD0A Toque para ativar o som';
+  b.setAttribute('style','position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9999;background:#111;color:#fff;border:2px solid #fff;border-radius:999px;padding:12px 20px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);cursor:pointer');
+  b.addEventListener('click', function(){ v.muted = false; v.volume = 1; try{ v.currentTime = 0; }catch(e){} v.play(); b.remove(); });
+  v.addEventListener('volumechange', function(){ if(!v.muted) b.remove(); });
+  document.body.appendChild(b);
+  setTimeout(function(){ if(document.body.contains(b) && (v.paused || !v.muted)) b.remove(); }, 20000);
+})();
+</script>
+</body>
 </html>
