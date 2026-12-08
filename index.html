@@ -107,6 +107,10 @@
       .hero h1 .hl{color:var(--brand)}
       .hero .sub{font-size:clamp(1.05rem,2.6vw,1.25rem);color:var(--ink-soft);margin-bottom:1.4rem;max-width:34rem}
       .hero-points{list-style:none;margin:0 0 1.8rem;padding:0;display:grid;gap:.55rem}
+      .vsl-slot{margin:0 0 1.8rem}
+      .vsl-frame{position:relative;aspect-ratio:16/9;background:#26160E;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 16px 40px rgba(62,42,32,.25)}
+      .vsl-frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+      .vsl-note{color:var(--ink-soft);font-size:.9rem;margin-top:8px}
       .hero-points li{display:flex;gap:.6rem;align-items:flex-start;font-weight:700}
       .hero-points .tick{
         flex:none;width:24px;height:24px;border-radius:50%;background:var(--sage-soft);color:var(--sage);
@@ -444,6 +448,11 @@
           <span class="hero-badge">🥣 Ebook de introdução alimentar</span>
           <h1>Seu bebê comendo bem — <span class="hl">sem você passar o dia na dúvida</span> (e na cozinha)</h1>
           <p class="sub">24 receitas práticas e seguras para cada fase do seu bebê, com <strong>cardápio semanal pronto</strong> e <strong>lista de compras</strong>. E <strong>sem o medo de engasgo a cada colherada</strong>: você aprende o corte e a textura seguros de cada idade, passo a passo. Você só abre, escolhe e faz. Sem complicação.</p>
+          <!-- ============ VSL LONGA (10 min 48 s) — vídeo real, hospedado junto com a LP ============ -->
+          <section class="vsl-slot" id="vsl" data-vsl="publicada">
+            <div class="vsl-frame"><video controls preload="metadata" poster="assets/thumb-vsl-comida.png" src="assets/comida-de-bebe-vsl-longa.mp4" playsinline></video></div>
+            <p class="vsl-note">Assista: a apresentadora mostra o ebook por dentro, os cardápios por fase e a oferta — com legenda.</p>
+          </section>
           <ul class="hero-points">
             <li><span class="tick">✓</span> 24 receitas organizadas por idade: 6 a 24 meses</li>
             <li><span class="tick">✓</span> Cardápio da semana montado — nada de pensar todo dia no que fazer</li>
@@ -1128,6 +1137,20 @@
           if (!once("pagehide")) return;
           track("PageHide", { last_section: lastSection, max_scroll: maxScroll });
         });
+
+        /* ---------- Vídeo da VSL — play e progresso assistido ---------- */
+        (function () {
+          var video = document.querySelector("#vsl video") || document.querySelector("video");
+          if (!video) return;
+          video.addEventListener("play", function () { if (once("vslplay")) track("VSLPlay", {}); });
+          video.addEventListener("timeupdate", function () {
+            if (!video.duration) return;
+            var wp = Math.round((video.currentTime / video.duration) * 100);
+            [25, 50, 75, 95].forEach(function (q) {
+              if (wp >= q && once("vslwatch" + q)) track("VSLWatch" + q, { watch_percent: q });
+            });
+          });
+        })();
       })();
     </script>
   </body>
